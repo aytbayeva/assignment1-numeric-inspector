@@ -1,6 +1,27 @@
 section .data
+    byte_value      db 0x2A
+    word_value      dw 0x1234
+    dword_value     dd 0x12345678
+    qword_value     dq 0x1122334455667788
+    first_number    dq 125
+    second_number   dq 8
+    signed_number   dq -37
+    MULTIPLIER      equ 3
 
 section .bss
+    saved_byte      resq 1
+    saved_word      resq 1
+    saved_dword     resq 1
+    saved_qword     resq 1
+    saved_first     resq 1
+    saved_second    resq 1
+
+    res_add         resq 1
+    res_sub         resq 1
+    res_mul         resq 1
+    res_quot        resq 1
+    res_rem         resq 1
+    res_signed      resq 1
 
 section .text
     global main
