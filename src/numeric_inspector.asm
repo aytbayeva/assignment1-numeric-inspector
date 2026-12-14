@@ -27,5 +27,24 @@ section .text
     global main
 
 main:
+    ; load values into registers and save to memory
+    movzx rax, byte [byte_value]
+    mov [saved_byte], rax
+
+    movzx rbx, word [word_value]
+    mov [saved_word], rbx
+
+    mov ecx, [dword_value]
+    mov [saved_dword], rcx
+
+    mov rdx, [qword_value]
+    mov [saved_qword], rdx
+
+    mov rsi, [first_number]
+    mov [saved_first], rsi
+
+    mov rdi, [second_number]
+    mov [saved_second], rdi
+
     xor eax, eax
     ret
