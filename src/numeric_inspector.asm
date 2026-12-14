@@ -46,5 +46,33 @@ main:
     mov rdi, [second_number]
     mov [saved_second], rdi
 
+    ; addition: 125 + 8
+    mov rax, [first_number]
+    add rax, [second_number]
+    mov [res_add], rax
+
+    ; subtraction: 125 - 8
+    mov rax, [first_number]
+    sub rax, [second_number]
+    mov [res_sub], rax
+
+    ; multiplication: 125 * 8
+    mov rax, [first_number]
+    imul rax, [second_number]
+    mov [res_mul], rax
+
+    ; unsigned division: 125 / 8
+    mov rax, [first_number]
+    xor rdx, rdx
+    mov rbx, [second_number]
+    div rbx
+    mov [res_quot], rax
+    mov [res_rem], rdx
+
+    ; signed addition: -37 + 8
+    mov rax, [signed_number]
+    add rax, [second_number]
+    mov [res_signed], rax
+
     xor eax, eax
     ret
