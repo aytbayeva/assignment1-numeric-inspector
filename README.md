@@ -4,7 +4,7 @@
 
 For this assignment, I built a small x86-64 assembly program called `numeric_inspector.asm` using the NASM assembler inside SASM. The main idea was to get hands on practice with how low-level programs are structured and how the CPU actually handles numbers of different sizes in memory and registers.
 
-The goal of the Numeric Data Inspector is to show how byte, word, double word, and quadword values along with both unsigned and signed integers—are stored, moved around, and used in calculations without any high level language features or console input/output. Instead of printing anything to the screen, I checked all register states and memory addresses directly in the SASM debugger.
+The goal of the Numeric Data Inspector is to show how byte, word, double word, and quadword values along with both unsigned and signed integers-are stored, moved around, and used in calculations without any high level language features or console input/output. Instead of printing anything to the screen, I checked all register states and memory addresses directly in the SASM debugger.
 
 In short, the program does the following:
 - Declares initialized variables (`db`, `dw`, `dd`, `dq`) and a constant (`equ`) in `.data`, and reserves space (`resq`) in `.bss`.
@@ -19,9 +19,9 @@ I wrote, assembled, and debugged the program in **SASM (SimpleASM)** on Linux us
 
 ### NASM Program Sections
 The source file is organized into three standard sections:
-- **`section .data`** — stores initialized variables whose values are known at compile time (such as `byte_value`, `first_number`, and `signed_number`), as well as assembly-time constants like `MULTIPLIER equ 3`.
-- **`section .bss`** — reserves memory for uninitialized variables (using `resq 1`) that get their values while the program is running, such as `saved_byte` and arithmetic results (`res_add`, `res_sub`, etc.).
-- **`section .text`** — holds the actual executable machine instructions.
+- **`section .data`** - stores initialized variables whose values are known at compile time (such as `byte_value`, `first_number`, and `signed_number`), as well as assembly time constants like `MULTIPLIER equ 3`.
+- **`section .bss`** - reserves memory for uninitialized variables (using `resq 1`) that get their values while the program is running, such as `saved_byte` and arithmetic results (`res_add`, `res_sub`, etc.).
+- **`section .text`** - holds the actual executable machine instructions.
 
 ### Program Entry Point
 The program starts executing at the `main:` label. Declaring `global main` makes this label visible to the linker/C runtime used by SASM so it knows where execution should begin. At the end of `main`, `xor eax, eax` sets the return code to `0` and `ret` exits cleanly.
