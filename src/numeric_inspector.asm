@@ -25,11 +25,12 @@ section .bss
 section .text
 global main
 main:
+    mov rbp, rsp ; for correct debugging
     ; Load source values into registers with the required widths.
-    movzx r8, byte [byte_value]
-    mov [saved_byte], r8
-    movzx r9, word [word_value]
-    mov [saved_word], r9
+    movzx rax, byte [byte_value]
+    mov [saved_byte], rax
+    movzx rbx, word [word_value]
+    mov [saved_word], rbx
     mov ecx, [dword_value]
     mov [saved_dword], rcx
 

@@ -34,9 +34,9 @@ x86-64 stores multi-byte values in little-endian order. The least significant by
 
 ## D. Implementation and Results
 
-`MOV` copies a value using the operand width. `MOVZX` loads a smaller unsigned value into a wider register and fills the new upper bits with zero. The program uses it for the byte and word. Writing `R10D` while loading the doubleword also clears the upper half of `R10` in x86-64.
+`MOV` copies a value using the operand width. `MOVZX` loads a smaller unsigned value into a wider register and fills the new upper bits with zero. The program uses it for the byte and word. Writing `ECX` while loading the doubleword also clears the upper half of `RCX` in x86-64.
 
-`ADD`, `SUB` and `IMUL` calculate the sum, difference and product. For unsigned `DIV`, `RDX:RAX` holds the dividend. The code clears `RDX`, loads 125 into `RAX`, and divides by 8. The quotient is returned in `RAX` and the remainder in `RDX`. For the signed calculation, the program loads -37 and 8 into registers, adds them, and stores the two's-complement result.
+`ADD`, `SUB` and `IMUL` calculate the sum, difference and product. For unsigned `DIV`, `RDX:RAX` holds the dividend. The code clears `RDX`, loads 125 into `RAX`, and divides by 8. The quotient is returned in `RAX` and the remainder in `RDX`. For the signed calculation, the program loads -37 and adds 8, then stores the two's-complement result.
 
 | Calculation | Result in memory | Expected | Debugger value shown in the supplied screenshots |
 | --- | --- | ---: | ---: |
@@ -47,7 +47,7 @@ x86-64 stores multi-byte values in little-endian order. The least significant by
 | `125 / 8`, remainder | `res_rem` | 5 | 5 |
 | `-37 + 8` | `res_signed` | -29 | -29 |
 
-The screenshots show the debugger values for the calculations and the saved copies of the byte, word, doubleword and quadword. The source shown in the screenshots matches the arithmetic and register layout in the repository. The images show the result values from a SASM debugger run.
+The screenshots show the debugger values for the calculations and the saved copies of the byte, word, doubleword and quadword. The code uses `RAX` and `RBX` for the byte and word loads, `ECX` for the doubleword, and `RDX` for the quadword, as shown in SASM. The images show the result values from a SASM debugger run.
 
 ![SASM debugger with saved values and results](docs/screenshots/registers-and-results.png)
 
@@ -65,6 +65,6 @@ The screenshots show the debugger values for the calculations and the saved copi
 
 ## F. Reflection
 
-I learned that the register size and the instruction used to load a value matter. `MOVZX` was needed for the byte and word values, while writing to `R10D` automatically cleared the top half of `R10`. This made it easier to see how a value changes as it moves from memory into a register and back.
+I learned that the register size and the instruction used to load a value matter. `MOVZX` was needed for the byte and word values, while writing to `ECX` automatically cleared the top half of `RCX`. This made it easier to see how a value changes as it moves from memory into a register and back.
 
 Division took extra care because it uses `RDX:RAX` for the dividend and returns its two results in different registers. In a higher-level language, those details are hidden. In assembly, I had to choose the registers and keep track of each value myself.
