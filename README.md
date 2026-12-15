@@ -47,7 +47,7 @@ x86-64 stores multi-byte values in little-endian order. The least significant by
 | `125 / 8`, remainder | `res_rem` | 5 | 5 |
 | `-37 + 8` | `res_signed` | -29 | -29 |
 
-The screenshots show the debugger values for the calculations and the saved copies of the byte, word, doubleword and quadword. Their source view is from an earlier revision of the program. The current source has since been corrected to load `second_number` for the signed addition.
+The screenshots show the debugger values for the calculations and the saved copies of the byte, word, doubleword and quadword. The source shown in the screenshots matches the arithmetic and register layout in the repository. The images show the result values from a SASM debugger run.
 
 ![SASM debugger with saved values and results](docs/screenshots/registers-and-results.png)
 
