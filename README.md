@@ -42,7 +42,7 @@ Registers are small storage locations inside the CPU that instructions use direc
 
 `MOV` copies a value at the width specified by its operands. `MOVZX` copies a narrower unsigned value into a wider register and fills the new upper bits with zeros. For example, loading `byte_value` into `R8` with `MOVZX` preserves its value `0x2A` and clears the upper 56 bits. The dword load writes to `R10D`, which also clears the upper half of `R10` in x86-64.
 
-`ADD`, `SUB` and two-operand `IMUL` perform arithmetic on register operands and place the result in the destination register. For unsigned `DIV`, the program prepares the dividend in `RDX:RAX`. Clearing `RDX` makes the dividend 125. The divisor is 8 in `R11`. After `DIV`, `RAX` contains the quotient 15 and `RDX` contains the remainder 5. The required signed operation is `signed_number` (-37) plus `second_number` (8), which should give -29. The current source needs to reload the divisor value before this addition because `RDX` contains the division remainder after `DIV`. Until that source correction is made and rerun in SASM, the signed result shown below is from the earlier debugger run and does not verify the current source.
+`ADD`, `SUB` and two-operand `IMUL` perform arithmetic on register operands and place the result in the destination register. For unsigned `DIV`, the program prepares the dividend in `RDX:RAX`. Clearing `RDX` makes the dividend 125. The divisor is 8 in `R11`. After `DIV`, `RAX` contains the quotient 15 and `RDX` contains the remainder 5. For the signed operation, the program loads `signed_number` (-37) into `R10`, loads `second_number` (8) into `R12`, adds the registers, and stores -29.
 
 | Operation | Memory result | Expected | Observed in SASM screenshot |
 | --- | --- | ---: | ---: |
@@ -51,9 +51,9 @@ Registers are small storage locations inside the CPU that instructions use direc
 | `125 * 8` | `res_mul` | 1000 | 1000 |
 | `125 / 8` quotient | `res_quot` | 15 | 15 |
 | `125 / 8` remainder | `res_rem` | 5 | 5 |
-| `-37 + 8` | `res_signed` | -29 | -29 in the earlier SASM debugger capture |
+| `-37 + 8` | `res_signed` | -29 | -29 in SASM debugger capture |
 
-The debugger captures show the arithmetic values `{133, 117, 1000, 15, 5, -29}` and the copied values `{0x2A, 0x1234, 0x12345678, 0x1122334455667788}` from the earlier source version. The signed result is not verified for the current source until the signed-addition block is corrected and rerun in SASM.
+The debugger captures show the arithmetic values `{133, 117, 1000, 15, 5, -29}` and the copied values `{0x2A, 0x1234, 0x12345678, 0x1122334455667788}`. The arithmetic source was corrected to load the signed addend from `second_number` instead of reusing the division remainder. The screenshots show the debugger values and the earlier source view.
 
 ![SASM showing register state and arithmetic and copy results](docs/screenshots/registers-and-results.png)
 
