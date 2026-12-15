@@ -65,7 +65,8 @@ main:
 
     mov rax, rcx
     mov r10, [signed_number]
-    add r10, rdx
+    mov r12, rdx
+    add r10, r12
     mov [res_signed], r10
 
     xor eax, eax

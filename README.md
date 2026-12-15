@@ -61,7 +61,7 @@ The SASM debugger output shows all six arithmetic values together and the four c
 2. In the build settings, select NASM and x64 mode.
 3. Build the program, then start the debugger.
 4. Step through the load and arithmetic instructions. Open the register and memory views to inspect the values.
-5. In the GDB command area, the saved values can be checked with `p/x {(long)saved_byte, (long)saved_word, (long)saved_dword, (long)saved_qword}`. Check the results with `p/d {(long)res_add, (long)res_sub, (long)res_mul, (long)res_quot, (long)res_rem, (long)res_signed}`.
+5. In the GDB command area, the saved values can be checked with `p/x {(long)saved_byte, (long)saved_word, (long)saved_dword, (long)saved_qword, (long)saved_first, (long)saved_second}`. Check the results with `p/d {(long)res_add, (long)res_sub, (long)res_mul, (long)res_quot, (long)res_rem, (long)res_signed}`.
 
 ## F. Reflection
 
