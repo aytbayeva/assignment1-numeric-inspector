@@ -2,75 +2,116 @@
 
 ## A. Project Overview
 
-This project is a small NASM program for exploring how integer values are stored and used in an x86-64 computer. It copies values through registers, saves them in memory, and performs basic arithmetic. I inspect the results in the SASM debugger instead of printing them to the console, as the assignment requests.
+This is a small x86-64 NASM program for Assignment 1. The goal is to practice how different integer types are stored in memory, loaded into CPU registers, and used in basic arithmetic operations.
+
+The program declares several variables in `.data`, copies them into registers and then into `.bss` variables, and runs addition, subtraction, multiplication, unsigned division, and signed addition. As required in the assignment, there is no console input/output — I checked all values and results directly in the SASM debugger.
 
 ## B. Environment and Program Structure
 
-The program is written in NASM Intel syntax for x86-64 and is intended to be opened in SASM.
+I wrote and tested the program in SASM IDE using NASM (Intel syntax) in x64 (x86-64) mode.
 
-The .data section contains the starting values. The .bss section reserves space for copied values and calculation results. The .text section contains the instructions. global main makes the main label available to the linker used by the SASM build setup. SASM's build setup starts the program through the C runtime, which calls main; _start is normally used as the entry point in programs that start without that runtime. Before returning, xor eax, eax sets the return value to zero, which tells the runtime that the program finished successfully.
+- `section .data` holds initialized variables and constants that already have values when the program starts.
+- `section .bss` reserves empty space in memory (`resq`) for the copied values and arithmetic results.
+- `section .text` contains the actual assembly instructions.
 
-Registers are small, fast storage locations inside the processor. Instructions use them for values and intermediate results; the variables and saved results in this program live in memory. An instruction can use a register directly, or use brackets such as [first_number] to read a value from memory. The CPU's RIP register points to the next instruction. It advances as instructions run, or changes when the program jumps or calls another function. General-purpose registers such as RAX, RBX and RCX hold data, addresses and calculation results as the instructions need them.
+The entry point is `global main` and `main:`. `global main` makes the `main` label visible to the linker. Because SASM builds the program with the C runtime, the runtime handles startup and calls `main` (unlike standalone Linux assembly without libc, which uses `_start`). At the end, `xor eax, eax` sets the return code to `0` and `ret` exits `main`.
+
+Registers are small, very fast storage slots inside the CPU itself, while memory (RAM) is outside the CPU and holds variables at addresses (accessed with brackets like `[first_number]`). General-purpose registers like `RAX`, `RBX`, `RCX`, `RDX`, `RSI`, and `RDI` are used to hold values and do calculations, while `RIP` (the instruction pointer) keeps track of which instruction runs next.
 
 ## C. Data Representation
 
-Binary uses the digits 0 and 1, decimal uses 0 through 9, and hexadecimal uses 0 through F. One hexadecimal digit represents four binary bits. Decimal 42 is 101010 in binary, 00101010 as an 8-bit value, and 0x2A in hexadecimal.
+Here are the variables and constant declared in `section .data`:
 
 | Variable | Directive | Size | Initial value |
 | --- | --- | --- | --- |
-| byte_value | db | 1 byte, 8 bits | 0x2A |
-| word_value | dw | 2 bytes, 16 bits | 0x1234 |
-| dword_value | dd | 4 bytes, 32 bits | 0x12345678 |
-| qword_value | dq | 8 bytes, 64 bits | 0x1122334455667788 |
-| first_number | dq | 8 bytes, 64 bits | 125 (0x7D) |
-| second_number | dq | 8 bytes, 64 bits | 8 (0x08) |
-| signed_number | dq | 8 bytes, 64 bits | -37 (0xFFFFFFFFFFFFFFDB) |
+| `byte_value` | `db` | 1 byte (8 bits) | `0x2A` (42) |
+| `word_value` | `dw` | 2 bytes (16 bits) | `0x1234` (4660) |
+| `dword_value` | `dd` | 4 bytes (32 bits) | `0x12345678` (305419896) |
+| `qword_value` | `dq` | 8 bytes (64 bits) | `0x1122334455667788` |
+| `first_number` | `dq` | 8 bytes (64 bits) | `125` |
+| `second_number` | `dq` | 8 bytes (64 bits) | `8` |
+| `signed_number` | `dq` | 8 bytes (64 bits) | `-37` |
 
-In binary, 125 is 1111101 (or 01111101 written as an 8-bit value), and 8 is 1000 (or 00001000 as an 8-bit value).
+- `db`, `dw`, `dd`, and `dq` stand for define byte (1 byte), word (2 bytes), doubleword (4 bytes), and quadword (8 bytes).
+- `MULTIPLIER equ 3` is a constant, not a variable. Variables take up space in memory, while `equ` just tells NASM to replace `MULTIPLIER` with `3` during assembly without using any memory at runtime.
 
-The directives db, dw, dd and dq define byte, word, doubleword and quadword values. A variable occupies memory. MULTIPLIER equ 3 is an assembly-time constant, so it does not reserve runtime storage.
+### Binary and Hexadecimal Examples
+- `42` in decimal = `101010` in binary (`00101010` in 8 bits) = `0x2A` in hex.
+- `125` in decimal = `01111101` in 8-bit binary = `0x7D` in hex.
+- `8` in decimal = `00001000` in 8-bit binary = `0x08` in hex.
 
-An unsigned integer represents zero and positive values. A signed two's-complement integer can also represent negative values. To form a negative value, invert its bits at the chosen width and add one. For example, 8-bit +37 is 00100101, so -37 is 11011011. At 64 bits, -37 is 0xFFFFFFFFFFFFFFDB, and -29 is 0xFFFFFFFFFFFFFFE3.
+### Signed Integers (Two's Complement)
+Unsigned integers can only be `0` or positive, while signed integers use two's complement representation so they can also represent negative values (`0` in the most significant bit means non-negative, `1` means negative). To negate a number in two's complement: take the positive number in binary, flip all the bits, and add `1`.
+- For example, in 8 bits `+37` is `00100101`, flipped is `11011010`, plus `1` is `11011011` (`-37`).
+- In 64 bits, `-37` is `0xFFFFFFFFFFFFFFDB`. When we add `8`, we get `-29`, which is `0xFFFFFFFFFFFFFFE3`.
 
-x86-64 stores multi-byte values in little-endian order, as defined by the x86 architecture and retained by x86-64 for compatibility. With the least significant byte at the lowest address, a processor can read a value starting at its address and extend the read to wider sizes without changing the position of that first byte. For qword_value, the bytes from lowest to highest address are 88 77 66 55 44 33 22 11.
+### Little-Endian Representation of `qword_value`
+x86-64 uses little-endian byte order for compatibility with earlier x86 processors. In this format, the least significant byte is stored at the lowest memory address. For `qword_value = 0x1122334455667788`, the bytes in memory from lowest address to highest address are:
+
+`88 77 66 55 44 33 22 11` (so `[addr+0] = 0x88`, `[addr+1] = 0x77`, ..., `[addr+7] = 0x11`).
 
 ## D. Implementation and Results
 
-MOV copies a value using the operand width. MOVZX loads a smaller unsigned value into a wider register and fills the new upper bits with zero. The program uses it for the byte and word. Writing ECX while loading the doubleword also clears the upper half of RCX in x86-64.
+### Instructions Used
+- Data transfer: `MOV` copies data when both operands are the same size. `MOVZX` is used for `byte_value` and `word_value` so that the smaller value is copied into a 64-bit register (`RAX`, `RBX`) and all upper bits are filled with zeros. For `dword_value`, `mov ecx, [dword_value]` loads 32 bits into `ECX`, which in x86-64 automatically clears the upper 32 bits of `RCX`.
+- Arithmetic: `ADD`, `SUB`, and `IMUL` calculate `125 + 8`, `125 - 8`, and `125 * 8`. For unsigned `DIV`, the CPU divides `RDX:RAX` by the divisor, so I cleared `RDX` with `xor edx, edx`, put `125` in `RAX`, and divided by `RBX` (`8`). After `DIV`, the quotient is in `RAX` and the remainder is in `RDX`. For the signed part, `ADD` adds `second_number` (`8`) to `signed_number` (`-37`) and saves `-29` to `res_signed`.
 
-ADD, SUB and IMUL calculate the sum, difference and product. For unsigned DIV, RDX:RAX holds the dividend. The code clears RDX, loads 125 into RAX, and divides by 8. The quotient is returned in RAX and the remainder in RDX. For the signed calculation, the program loads -37 and adds 8, then stores the two's-complement result.
+### Expected vs. Actual Results
 
-| Calculation | Result in memory | Expected | Debugger value shown in the supplied screenshots |
-| --- | --- | ---: | ---: |
-| Load byte_value with MOVZX | saved_byte | 0x2A (42) | 0x2A |
-| Load word_value with MOVZX | saved_word | 0x1234 (4660) | 0x1234 |
-| Load dword_value into ECX | saved_dword | 0x12345678 (305419896) | 0x12345678 |
-| Load qword_value | saved_qword | 0x1122334455667788 | 0x1122334455667788 |
-| 125 + 8 | res_add | 133 | 133 |
-| 125 - 8 | res_sub | 117 | 117 |
-| 125 * 8 | res_mul | 1000 | 1000 |
-| 125 / 8, quotient | res_quot | 15 | 15 |
-| 125 / 8, remainder | res_rem | 5 | 5 |
-| -37 + 8 | res_signed | -29 | -29 |
+| Operation | Variable / Register | Expected | Actual in SASM |
+| --- | --- | --- | --- |
+| Load `byte_value` (`MOVZX`) | `saved_byte` | `0x2A` (42) | `0x2a` |
+| Load `word_value` (`MOVZX`) | `saved_word` | `0x1234` (4660) | `0x1234` |
+| Load `dword_value` (`MOV`) | `saved_dword` / `RCX` | `0x12345678` (305419896) | `0x12345678` |
+| Load `qword_value` (`MOV`) | `saved_qword` | `0x1122334455667788` | `0x1122334455667788` |
+| Load `first_number` (`MOV`) | `saved_first` / `RSI` | `125` (`0x7D`) | `0x7d` (`125` in `RSI`) |
+| Load `second_number` (`MOV`) | `saved_second` / `RDI` | `8` (`0x08`) | `0x8` (`8` in `RDI`) |
+| Addition (`125 + 8`) | `res_add` | `133` | `133` |
+| Subtraction (`125 - 8`) | `res_sub` | `117` | `117` |
+| Multiplication (`125 * 8`) | `res_mul` | `1000` | `1000` |
+| Division quotient (`125 / 8`) | `res_quot` | `15` | `15` |
+| Division remainder (`125 % 8`) | `res_rem` / `RDX` | `5` | `5` (`0x5` in `RDX`) |
+| Signed addition (`-37 + 8`) | `res_signed` | `-29` | `-29` |
 
-The screenshots show the debugger values for the calculations and saved copies. The byte is loaded into RAX, the word into RBX, the doubleword into ECX (which also clears the upper half of RCX), and the quadword into RDX. The saved memory values remain available for inspection after those registers are reused. In particular, the division later uses RDX for its remainder, so saved_qword is checked in memory rather than expected to remain in RDX.
+### Screenshots
 
-![SASM debugger with saved values and results](docs/screenshots/registers-and-results.png)
+The following screenshots show the program running in SASM and the verification of register values and arithmetic results.
 
-![SASM data-loading instructions and registers](docs/screenshots/register-loads.png)
+**1. Register values and arithmetic results**
 
-![SASM arithmetic instructions and debugger results](docs/screenshots/arithmetic-results.png)
+![Register values and arithmetic results](docs/screenshots/registers-and-results.png)
 
-## E. Assemble and Run in SASM
+**2. Data loading and register operations**
 
-1. Open src/numeric_inspector.asm in SASM.
-2. In **Settings → Build**, select **NASM** and **x64** mode.
-3. Build the program, then start the debugger.
-4. Open the register and memory views and inspect the saved variables and result variables while stepping through the instructions.
-5. Confirm the values against the table above. For a negative result, 0xFFFFFFFFFFFFFFE3 represents -29 as a 64-bit two's-complement integer.
+![Data loading and register operations](docs/screenshots/register-loads.png)
+
+**3. Arithmetic instructions and verification**
+
+![Arithmetic instructions and verification](docs/screenshots/arithmetic-results.png)
+
+## E. Instructions to Assemble and Run
+
+1. Open `src/numeric_inspector.asm` in SASM.
+2. Go to Settings -> Build, pick NASM as the assembler and x64 mode.
+3. Click Build -> Build to make sure there are no errors.
+4. Put a breakpoint on `ret` at the end of `main` and click Debug -> Debug (or press `F5`).
+5. Check the Registers panel on the right and use the GDB command line at the bottom (`p/d` and `p/x`) to inspect the variables in `.bss`.
 
 ## F. Reflection
 
-I learned that the register size and the instruction used to load a value matter. MOVZX was needed for the byte and word values, while writing to ECX automatically cleared the top half of RCX. This made it easier to see how a value changes as it moves from memory into a register and back.
+I learned that register sizes and the exact load instruction really matter in assembly. Using `MOVZX` was necessary for `byte_value` and `word_value` so old bits wouldn't stay in the register, while writing to `ECX` automatically cleared the upper half of `RCX`.
 
-Division took extra care because it uses RDX:RAX for the dividend and returns its two results in different registers. In a higher-level language, those details are hidden. In assembly, I had to choose the registers and keep track of each value myself.
+Division was the trickiest part because `DIV` uses `RDX:RAX` together and puts the quotient and remainder into two different registers. In high-level languages like C++ or Python you just write `/` or `%` and don't think about it, whereas in assembly you have to track every register, bit width, and memory variable yourself.
+
+## Data Representation Analysis (Questions 1–10)
+
+1. Binary, decimal, and hexadecimal: They have different bases: binary uses 2 digits (`0`, `1`), decimal uses 10 (`0–9`), and hexadecimal uses 16 (`0–9`, `A–F`). One hex digit equals 4 binary bits, which makes hex much shorter to write than binary.
+2. Convert 42 to binary and hex: `42 = 32 + 8 + 2`, so in binary it is `101010` (or `00101010` in 8 bits), and in hex it is `0x2A`.
+3. Bit sizes: Byte = 8 bits, word = 16 bits, doubleword = 32 bits, quadword = 64 bits.
+4. Signed vs. unsigned integers: Unsigned integers only store `0` and positive numbers (for 8 bits, `0` to `255`). Signed integers use two's complement representation. The most significant bit helps determine the sign: `0` represents a non-negative number and `1` represents a negative number (for 8 bits, `-128` to `127`).
+5. Negative integers in two's complement: Write the positive number in binary, invert all bits (`0` to `1` and `1` to `0`), and add `1`. For `-37` in 64 bits, `+37` (`0x25`) becomes `0xFFFFFFFFFFFFFFDB`.
+6. Why x86-64 uses little-endian: x86-64 uses little-endian byte order for compatibility with earlier x86 processors. In this format, the least significant byte is stored at the lowest memory address. This makes it easy to identify the byte order when inspecting memory. For `qword_value = 0x1122334455667788`, the bytes in memory go in reverse order: `88 77 66 55 44 33 22 11`.
+7. CPU register vs. memory location: A register is inside the CPU, very fast, and small (64 bits), accessed by name like `RAX`. A memory location is in RAM outside the CPU, slower to access, much larger in total size, and accessed by an address.
+8. What happens with `MOVZX` into a 64-bit register: It copies the smaller value (8 or 16 bits) into the bottom bits of the 64-bit register and fills the rest of the upper bits with `0`.
+9. Difference between `MOV` and `MOVZX`: `MOV` copies values of the same size, while `MOVZX` takes a smaller unsigned value and zero-extends it to fit a larger register.
+10. Instruction pointer and general-purpose registers: The instruction pointer (`RIP`) stores the address of the next instruction the CPU will run, controlling the flow of the program. General-purpose registers (`RAX`, `RBX`, etc.) store the actual data, addresses, and math results while instructions run.
